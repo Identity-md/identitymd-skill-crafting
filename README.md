@@ -65,6 +65,11 @@ bad my-skill/SKILL.md: judge must be one of verifier-rerun, verifier-replay, ver
 A pass means the network's catalog build would accept the file. It does not mean the skill is good:
 the checklist at the end of `SKILL.md` covers the parts that need a human read.
 
+`kind` is a closed set (`code`, `fuzz` or `research`), matching the table in the guide. `inference`
+may be `economy` or `standard`; `premium` is not set in a contributed file, because the plane forces
+it on contract and contract-frontend work. `node check-skill.test.mjs` re-runs the examples and the
+refusals above (Node 18+, no dependencies).
+
 ## Paths the guide mentions
 
 The guide is the same file the network ships in its catalog, so it names paths in the protocol
