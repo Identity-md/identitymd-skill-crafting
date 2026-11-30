@@ -7,7 +7,7 @@
  *   node check-skill.mjs <skill-dir> [<skill-dir> ...]
  *
  * A skill directory is named after the skill's id and holds SKILL.md (and optionally REFERENCE.md,
- * scripts/*.mjs). Exits non-zero with the reason on the first file that would be refused.
+ * scripts/*.mjs). Each refused file is printed; the process exits non-zero if any would be refused.
  * No dependencies; Node 18 or later.
  */
 
@@ -62,6 +62,7 @@ const PROFILE_ID = /^[a-z][a-z0-9_-]{0,63}(?:@[1-9][0-9]{0,5})?$/;
  * shape would have meant discarding either its knowledge or the role's instruction.
  */
 const ROLES = ["implement", "tests", "review", "integrate", "reference"];
+const KINDS = ["code", "fuzz", "research"];
 
 const SCALAR_FIELDS = [
   "id",
@@ -250,6 +251,9 @@ function readSkill(dir) {
   if (!ROLES.includes(fields.role)) {
     throw new SkillError(id, `role must be one of ${ROLES.join(", ")} — got ${fields.role}`);
   }
+  if (!KINDS.includes(fields.kind)) {
+    throw new SkillError(id, `kind must be one of ${KINDS.join(", ")} — got ${fields.kind}`);
+  }
   if (fields.inference !== undefined) {
     if (reference) throw new SkillError(id, "a reference runs nothing, so it has no inference tier");
     if (!INFERENCE_TIERS.includes(fields.inference)) {
@@ -414,11 +418,12 @@ function checkBody(skill) {
   }
 }
 
-const dirs = process.argv.slice(2).map((arg) => resolve(arg.replace(/\/SKILL\.md$/, "")));
-if (dirs.length === 0) {
+const args = process.argv.slice(2);
+if (args.length === 0 || args[0] === "-h" || args[0] === "--help") {
   console.error("usage: node check-skill.mjs <skill-dir> [<skill-dir> ...]");
-  process.exit(2);
+  process.exit(args.length === 0 ? 2 : 0);
 }
+const dirs = args.map((arg) => resolve(arg.replace(/\/SKILL\.md$/, "")));
 
 let failed = false;
 for (const dir of dirs) {
